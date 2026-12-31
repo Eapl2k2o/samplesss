@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Review App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+  <div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Header -->
+    <header class="mb-8 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-700">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          Student Portal • My Reviews Only
+        </div>
+        <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Student Review App
+        </h1>
+        <p class="mt-1 text-sm text-slate-500">
+          Register your review and view only what you submitted (<code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs text-slate-700">/review.json</code>).
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <nav aria-label="Student Pages" class="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+          <button
+            id="navRegisterBtn"
+            type="button"
+            class="rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition"
+          >
+            Register Review
+          </button>
+          <button
+            id="navMyReviewsBtn"
+            type="button"
+            class="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900"
+          >
+            My Reviews
+          </button>
+        </nav>
+        <button
+          id="refreshBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+        >
+          <svg id="refreshIcon" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          Refresh
+        </button>
+      </div>
+    </header>
+
+    <!-- Status Banner -->
+    <div id="statusBanner" class="mb-6 hidden rounded-xl border px-4 py-3 text-sm font-medium" role="alert"></div>
+
+    <!-- PAGE 1: Register Review -->
+    <main id="registerPage" class="mx-auto max-w-2xl">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-semibold text-slate-900">Register Your Review</h2>
+            <p class="mt-1 text-sm text-slate-500">
+              Your Student ID: <code id="studentIdBadge" class="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-700"></code>
+            </p>
+          </div>
+          <button
+            id="goToMyReviewsBtn"
+            type="button"
+            class="shrink-0 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+          >
+            My Reviews →
+          </button>
+        </div>
+
+        <form id="reviewForm" class="mt-6 space-y-5" novalidate>
+          <div>
+            <label for="studentName" class="block text-sm font-medium text-slate-700">Student Name</label>
+            <input
+              id="studentName"
+              name="name"
+              type="text"
+              required
+              placeholder="e.g., Ananya Sharma"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+          </div>
+
+          <div>
+            <label for="reviewDate" class="block text-sm font-medium text-slate-700">Date</label>
+            <input
+              id="reviewDate"
+              name="date"
+              type="date"
+              required
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            />
+          </div>
+
+          <div>
+            <label for="reviewText" class="block text-sm font-medium text-slate-700">Review</label>
+            <textarea
+              id="reviewText"
+              name="review"
+              rows="5"
+              required
+              placeholder="Write your feedback or course review..."
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-sm transition focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            ></textarea>
+          </div>
+
+          <button
+            id="submitBtn"
+            type="submit"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            Submit Review
+          </button>
+        </form>
+      </section>
+    </main>
+
+    <!-- PAGE 2: My Reviews (Only reviews registered by this student) -->
+    <main id="myReviewsPage" class="hidden">
+      <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-xl font-semibold text-slate-900">My Registered Reviews</h2>
+            <p id="reviewCount" class="text-sm text-slate-500">Loading your reviews...</p>
+          </div>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search my reviews..."
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 transition focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 sm:w-56"
+            />
+            <button
+              id="goToRegisterBtn"
+              type="button"
+              class="rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
+            >
+              + Register
+            </button>
+          </div>
+        </div>
+
+        <div id="loadingState" class="mt-6 space-y-3">
+          <div class="h-24 animate-pulse rounded-xl bg-slate-100"></div>
+          <div class="h-24 animate-pulse rounded-xl bg-slate-100"></div>
+        </div>
+
+        <div id="emptyState" class="mt-6 hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+          <p class="text-sm font-medium text-slate-700">You haven't registered any reviews yet</p>
+          <p class="mt-1 text-xs text-slate-500">Other students' reviews are hidden in the Student App.</p>
+        </div>
+
+        <div id="reviewsList" class="mt-6 space-y-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const REVIEWS_JSON_URL = 'https://fir-92576-default-rtdb.firebaseio.com/review.json';
+    const STUDENT_SESSION_KEY = 'student_review_owner_id';
+
+    // In-memory fallback + sessionStorage-backed owner ID (no localStorage)
+    let memoryOwnerId = null;
+    function getOwnerId() {
+      if (memoryOwnerId) return memoryOwnerId;
+      try {
+        let id = window.sessionStorage.getItem(STUDENT_SESSION_KEY);
+        if (!id) {
+          id = 'stu_' + (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
+          window.sessionStorage.setItem(STUDENT_SESSION_KEY, id);
+        }
+        memoryOwnerId = id;
+        return id;
+      } catch {
+        memoryOwnerId = 'stu_' + Math.random().toString(36).slice(2, 10);
+        return memoryOwnerId;
+      }
+    }
+
+    const ownerId = getOwnerId();
+
+    // DOM References
+    const studentIdBadge = document.getElementById('studentIdBadge');
+    const reviewForm = document.getElementById('reviewForm');
+    const studentNameInput = document.getElementById('studentName');
+    const reviewDateInput = document.getElementById('reviewDate');
+    const reviewTextInput = document.getElementById('reviewText');
+    const submitBtn = document.getElementById('submitBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const searchInput = document.getElementById('searchInput');
+    const reviewsList = document.getElementById('reviewsList');
+    const reviewCount = document.getElementById('reviewCount');
+    const loadingState = document.getElementById('loadingState');
+    const emptyState = document.getElementById('emptyState');
+    const statusBanner = document.getElementById('statusBanner');
+
+    const registerPage = document.getElementById('registerPage');
+    const myReviewsPage = document.getElementById('myReviewsPage');
+    const navRegisterBtn = document.getElementById('navRegisterBtn');
+    const navMyReviewsBtn = document.getElementById('navMyReviewsBtn');
+    const goToMyReviewsBtn = document.getElementById('goToMyReviewsBtn');
+    const goToRegisterBtn = document.getElementById('goToRegisterBtn');
+
+    let myReviews = [];
+
+    studentIdBadge.textContent = ownerId;
+
+    function setActivePage(page, updateHash = true) {
+      const isMine = page === 'mine';
+      registerPage.classList.toggle('hidden', isMine);
+      myReviewsPage.classList.toggle('hidden', !isMine);
+
+      navRegisterBtn.className = isMine
+        ? 'rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900'
+        : 'rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition';
+
+      navMyReviewsBtn.className = isMine
+        ? 'rounded-lg bg-white px-3.5 py-2 text-sm font-semibold text-indigo-700 shadow-sm transition'
+        : 'rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:text-slate-900';
+
+      if (updateHash) {
+        window.location.hash = isMine ? '#mine' : '#register';
+      }
+      if (isMine) {
+        fetchMyReviews();
+      }
+    }
+
+    function showStatus(message, type = 'info') {
+      const styles = {
+        success: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+        error: 'border-rose-200 bg-rose-50 text-rose-800',
+        info: 'border-indigo-200 bg-indigo-50 text-indigo-800',
+      };
+      statusBanner.className = `mb-6 rounded-xl border px-4 py-3 text-sm font-medium ${styles[type] || styles.info}`;
+      statusBanner.textContent = message;
+      statusBanner.classList.remove('hidden');
+    }
+
+    function hideStatus() {
+      statusBanner.classList.add('hidden');
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement('div');
+      div.textContent = String(value ?? '');
+      return div.innerHTML;
+    }
+
+    function setDefaultDate() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      reviewDateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    async function fetchMyReviews() {
+      loadingState.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      refreshIcon.classList.add('animate-spin');
+
+      try {
+        const response = await fetch(REVIEWS_JSON_URL, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: Failed to load reviews`);
+        }
+
+        const data = await response.json();
+        if (!data || typeof data !== 'object') {
+          myReviews = [];
+        } else {
+          myReviews = Object.entries(data)
+            .map(([id, item]) => ({
+              id,
+              ownerId: item?.ownerId ?? '',
+              name: item?.name ?? 'Anonymous',
+              review: item?.review ?? '',
+              date: item?.date ?? '',
+              createdAt: item?.createdAt ?? 0,
+            }))
+            // Strict privacy filter: only show reviews registered by this student
+            .filter((item) => item.ownerId === ownerId)
+            .sort((a, b) => {
+              if (b.date !== a.date) return String(b.date).localeCompare(String(a.date));
+              return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+        }
+
+        renderMyReviews();
+      } catch (error) {
+        console.error('Error fetching student reviews:', error);
+        myReviews = [];
+        renderMyReviews();
+        showStatus(`Could not load reviews (${error.message}).`, 'error');
+      } finally {
+        loadingState.classList.add('hidden');
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function renderMyReviews() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = query
+        ? myReviews.filter(
+            (r) =>
+              r.name.toLowerCase().includes(query) ||
+              r.review.toLowerCase().includes(query) ||
+              r.date.toLowerCase().includes(query)
+          )
+        : myReviews;
+
+      reviewCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'review' : 'reviews'} registered by you`;
+
+      if (filtered.length === 0) {
+        reviewsList.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      reviewsList.innerHTML = filtered
+        .map(
+          (item) => `
+          <article class="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-900">${escapeHtml(item.name)}</h3>
+                <time class="mt-0.5 block text-xs text-slate-500">${escapeHtml(item.date || 'No date')}</time>
+              </div>
+              <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
+                Your Review
+              </span>
+            </div>
+            <p class="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-700">${escapeHtml(item.review)}</p>
+          </article>
+        `
+        )
+        .join('');
+    }
+
+    async function handleFormSubmit(event) {
+      event.preventDefault();
+      hideStatus();
+
+      const name = studentNameInput.value.trim();
+      const date = reviewDateInput.value.trim();
+      const review = reviewTextInput.value.trim();
+
+      if (!name || !date || !review) {
+        showStatus('Please enter Student Name, Date, and Review.', 'error');
+        return;
+      }
+
+      const payload = {
+        ownerId,
+        name,
+        review,
+        date,
+        createdAt: Date.now(),
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      try {
+        const response = await fetch(REVIEWS_JSON_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: Failed to save review`);
+        }
+
+        reviewTextInput.value = '';
+        setDefaultDate();
+        showStatus('Your review has been registered. Only you and management can view it.', 'success');
+        await fetchMyReviews();
+        setActivePage('mine');
+      } catch (error) {
+        console.error('Error saving review:', error);
+        showStatus(`Failed to save review (${error.message}).`, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Review';
+      }
+    }
+
+    reviewForm.addEventListener('submit', handleFormSubmit);
+    navRegisterBtn.addEventListener('click', () => { hideStatus(); setActivePage('register'); });
+    navMyReviewsBtn.addEventListener('click', () => { hideStatus(); setActivePage('mine'); });
+    goToMyReviewsBtn.addEventListener('click', () => { hideStatus(); setActivePage('mine'); });
+    goToRegisterBtn.addEventListener('click', () => { hideStatus(); setActivePage('register'); });
+    refreshBtn.addEventListener('click', () => { hideStatus(); fetchMyReviews(); });
+    searchInput.addEventListener('input', renderMyReviews);
+    window.addEventListener('hashchange', () => setActivePage(window.location.hash === '#mine' ? 'mine' : 'register', false));
+
+    setDefaultDate();
+    const initialPage = window.location.hash === '#mine' ? 'mine' : 'register';
+    setActivePage(initialPage, false);
+    if (initialPage !== 'mine') {
+      fetchMyReviews();
+    }
+  </script>
+</body>
+</html>
